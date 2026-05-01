@@ -2,6 +2,7 @@ export type ErrorCode =
   | 'VALIDATION_FAILED'
   | 'NOT_FOUND'
   | 'UNAUTHORIZED'
+  | 'FORBIDDEN'
   | 'RATE_LIMITED'
   | 'PARSE_FAILED'
   | 'INTERNAL';
@@ -24,6 +25,10 @@ export class NotFoundError extends AppError {
 
 export class UnauthorizedError extends AppError {
   constructor(message = 'Unauthorized') { super(401, 'UNAUTHORIZED', message); }
+}
+
+export class ForbiddenError extends AppError {
+  constructor(message = 'Forbidden') { super(403, 'FORBIDDEN', message); }
 }
 
 export class ValidationError extends AppError {

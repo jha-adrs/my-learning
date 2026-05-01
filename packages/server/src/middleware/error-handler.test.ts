@@ -36,15 +36,15 @@ describe('errorHandler', () => {
     expect(body.error.code).toBe('INTERNAL');
   });
 
-  it('returns structured 403 for HTTPException', async () => {
-    const { HTTPException } = await import('hono/http-exception');
+  it('returns structured 403 for ForbiddenError', async () => {
+    const { ForbiddenError } = await import('../lib/errors.js');
     const app = new Hono();
     app.onError(errorHandler);
-    app.get('/x', () => { throw new HTTPException(403, { message: 'forbidden' }); });
+    app.get('/x', () => { throw new ForbiddenError('not allowed'); });
     const res = await app.request('/x');
     expect(res.status).toBe(403);
     const body = await res.json() as { error: { code: string; message: string } };
     expect(body.error.code).toBe('FORBIDDEN');
-    expect(body.error.message).toBe('forbidden');
+    expect(body.error.message).toBe('not allowed');
   });
 });
