@@ -1,9 +1,11 @@
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
+import { loadConfig } from './lib/config.js';
+import { log } from './lib/logger.js';
 
-const port = Number(process.env.PORT ?? 3000);
-const app = createApp();
+const config = loadConfig();
+const app = createApp({ config });
 
-serve({ fetch: app.fetch, port }, (info) => {
-  console.log(`server listening on http://localhost:${info.port}`);
+serve({ fetch: app.fetch, port: config.PORT }, (info) => {
+  log.info({ port: info.port }, 'server listening');
 });
