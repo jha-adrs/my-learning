@@ -46,4 +46,36 @@ describe('runMigrations', () => {
     expect(count.c).toBe(1);
     rmSync(dir, { recursive: true });
   });
+
+  it('rolls back on failed migration: no DDL applied, no _migrations row', () => {
+    const db = new Database(':memory:');
+    const dir = makeMigrationsDir({
+      '0001_bad.sql': 'CREATE TABLE foo (;',
+    });
+    expect(() => runMigrations(db, dir)).toThrow();
+    const tables = (db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+    ).all() as Array<{ name: string }>).map(t => t.name);
+    expect(tables).toEqual(['_migrations']);
+    const applied = db.prepare('SELECT COUNT(*) as c FROM _migrations').get() as { c: number };
+    expect(applied.c).toBe(0);
+    rmSync(dir, { recursive: true });
+  });
+
+  it('picks up files added between calls', () => {
+    const db = new Database(':memory:');
+    const dir = makeMigrationsDir({
+      '0001_first.sql': 'CREATE TABLE foo (id INTEGER);',
+    });
+    runMigrations(db, dir);
+    writeFileSync(`${dir}/0002_second.sql`, 'CREATE TABLE bar (id INTEGER);');
+    runMigrations(db, dir);
+    const tables = (db.prepare(
+      "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+    ).all() as Array<{ name: string }>).map(t => t.name);
+    expect(tables).toEqual(['_migrations', 'bar', 'foo']);
+    const applied = db.prepare('SELECT COUNT(*) as c FROM _migrations').get() as { c: number };
+    expect(applied.c).toBe(2);
+    rmSync(dir, { recursive: true });
+  });
 });
