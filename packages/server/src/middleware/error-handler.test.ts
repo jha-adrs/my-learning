@@ -35,4 +35,16 @@ describe('errorHandler', () => {
     const body = await res.json() as { error: { code: string } };
     expect(body.error.code).toBe('INTERNAL');
   });
+
+  it('returns structured 403 for HTTPException', async () => {
+    const { HTTPException } = await import('hono/http-exception');
+    const app = new Hono();
+    app.onError(errorHandler);
+    app.get('/x', () => { throw new HTTPException(403, { message: 'forbidden' }); });
+    const res = await app.request('/x');
+    expect(res.status).toBe(403);
+    const body = await res.json() as { error: { code: string; message: string } };
+    expect(body.error.code).toBe('FORBIDDEN');
+    expect(body.error.message).toBe('forbidden');
+  });
 });
