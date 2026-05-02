@@ -78,8 +78,29 @@ export function parseMarkdown(md: string): RawPayload {
   });
   const description = nodesToMarkdown(descNodesNoTags) || undefined;
 
+  // Find each H2 and the slab of nodes following it (until next H2)
+  const sections: RawSection[] = [];
+  for (let i = 0; i < tree.children.length; i++) {
+    const node = tree.children[i];
+    if (node.type !== 'heading' || (node as Heading).depth !== 2) continue;
+    const nextIdx = tree.children.findIndex(
+      (n, j) => j > i && n.type === 'heading' && (n as Heading).depth === 2,
+    );
+    const slab = tree.children.slice(i + 1, nextIdx === -1 ? tree.children.length : nextIdx);
+    const sectionTitle = mdastToString(node).trim();
+    // Section description: leading non-list nodes
+    const firstListIdx = slab.findIndex((n) => n.type === 'list');
+    const descSlab = firstListIdx === -1 ? slab : slab.slice(0, firstListIdx);
+    sections.push({
+      title: sectionTitle,
+      description: nodesToMarkdown(descSlab) || undefined,
+      items: [], // populated in M2.5
+    });
+  }
+  if (sections.length === 0) throw new ParseError('document must contain at least one section (`## Heading`)', { line: 1 });
+
   return {
     schema_version: '1',
-    track: { title: trackTitle, description, tags, sections: [] },
+    track: { title: trackTitle, description, tags, sections },
   };
 }

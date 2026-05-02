@@ -38,3 +38,18 @@ describe('parseMarkdown — track + description', () => {
     expect(parsed.track.tags).toEqual(['rust', 'learning']);
   });
 });
+
+describe('parseMarkdown — sections', () => {
+  it('extracts H2 sections in order', () => {
+    const md = `# T\n\n## A\n\nIntro A.\n\n- [ ] x\n\n## B\n\n- [ ] y\n`;
+    const parsed = parseMarkdown(md);
+    expect(parsed.track.sections.map(s => s.title)).toEqual(['A', 'B']);
+    expect(parsed.track.sections[0].description).toBe('Intro A.');
+    expect(parsed.track.sections[1].description).toBeUndefined();
+  });
+
+  it('throws if no sections present', () => {
+    const md = `# T\n\nDescription only.\n`;
+    expect(() => parseMarkdown(md)).toThrow(/at least one section/i);
+  });
+});
