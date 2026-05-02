@@ -1,0 +1,27 @@
+import { describe, it, expect } from 'vitest';
+import { parseMarkdown } from './markdown.js';
+
+describe('parseMarkdown — track + description', () => {
+  it('extracts title from a single H1', () => {
+    const md = `# Learn Rust\n\nA 6-week tour.\n\n## Section 1\n\n- [ ] item\n`;
+    const parsed = parseMarkdown(md);
+    expect(parsed.track.title).toBe('Learn Rust');
+    expect(parsed.track.description).toBe('A 6-week tour.');
+  });
+
+  it('throws if H1 is missing', () => {
+    const md = `## Section\n\n- [ ] item\n`;
+    expect(() => parseMarkdown(md)).toThrow(/missing top-level heading/i);
+  });
+
+  it('throws if multiple H1s', () => {
+    const md = `# A\n\n# B\n`;
+    expect(() => parseMarkdown(md)).toThrow(/exactly one top-level heading/i);
+  });
+
+  it('extracts tags from `tags: a, b` inline-code line in description', () => {
+    const md = '# Learn Rust\n\nIntro.\n\n`tags: learning, rust`\n\n## S\n\n- [ ] x\n';
+    const parsed = parseMarkdown(md);
+    expect(parsed.track.tags).toEqual(['learning', 'rust']);
+  });
+});
