@@ -103,8 +103,12 @@ function parseSingleItem(li: ListItem): RawItem {
 
   // Walk lists in notesNodes for Reference: lines
   function harvestReferences(nodes: Root['children']): Root['children'] {
-    return nodes.filter((node) => {
-      if (node.type !== 'list') return true;
+    const out: Root['children'] = [];
+    for (const node of nodes) {
+      if (node.type !== 'list') {
+        out.push(node);
+        continue;
+      }
       const list = node as List;
       const survivors: List['children'] = [];
       for (const sub of list.children) {
@@ -117,9 +121,11 @@ function parseSingleItem(li: ListItem): RawItem {
           survivors.push(sub);
         }
       }
-      (list as List & { children: List['children'] }).children = survivors;
-      return survivors.length > 0;
-    });
+      if (survivors.length > 0) {
+        out.push({ ...list, children: survivors } as List);
+      }
+    }
+    return out;
   }
 
   const cleanedNotesNodes = harvestReferences(notesNodes as Root['children']);
@@ -175,6 +181,13 @@ export function parseMarkdown(md: string): RawPayload {
     );
     const slab = tree.children.slice(i + 1, nextIdx === -1 ? tree.children.length : nextIdx);
     const sectionTitle = mdastToString(node).trim();
+    const subHeading = slab.find((n) => n.type === 'heading' && (n as Heading).depth > 2);
+    if (subHeading) {
+      throw new ParseError(
+        `subsections (H3+) are not supported, found "${mdastToString(subHeading).trim()}" at line ${lineOf(subHeading)}`,
+        { line: lineOf(subHeading) },
+      );
+    }
     // Section description: leading non-list nodes
     const firstListIdx = slab.findIndex((n) => n.type === 'list');
     const descSlab = firstListIdx === -1 ? slab : slab.slice(0, firstListIdx);

@@ -52,6 +52,19 @@ describe('parseMarkdown — sections', () => {
     const md = `# T\n\nDescription only.\n`;
     expect(() => parseMarkdown(md)).toThrow(/at least one section/i);
   });
+
+  it('rejects H3 subheadings inside a section', () => {
+    const md = `# T\n\n## S\n\n### Sub\n\n- [ ] x\n`;
+    expect(() => parseMarkdown(md)).toThrow(/subsections \(H3\+\)/i);
+  });
+
+  it('handles empty section (no items, no description)', () => {
+    const md = `# T\n\n## S1\n\n## S2\n\n- [ ] x\n`;
+    const parsed = parseMarkdown(md);
+    expect(parsed.track.sections[0].title).toBe('S1');
+    expect(parsed.track.sections[0].description).toBeUndefined();
+    expect(parsed.track.sections[0].items).toEqual([]);
+  });
 });
 
 describe('parseMarkdown — items', () => {
@@ -120,5 +133,32 @@ describe('parseMarkdown — items', () => {
   it('throws when an item has no title', () => {
     const md = `# T\n\n## S\n\n- [ ]   \n`;
     expect(() => parseMarkdown(md)).toThrow(/item is missing a title/i);
+  });
+
+  it('combines notes + links + metadata in one item', () => {
+    const md = [
+      '# T',
+      '',
+      '## S',
+      '',
+      '- [ ] Big task `type:milestone due:2026-06-01`',
+      '',
+      '  Detailed notes paragraph.',
+      '',
+      '  - Reference: https://ref.test — Ref title',
+      '',
+    ].join('\n');
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items[0].title).toBe('Big task');
+    expect(items[0].type).toBe('milestone');
+    expect(items[0].due_date).toBe('2026-06-01');
+    expect(items[0].notes).toContain('Detailed notes paragraph.');
+    expect(items[0].links).toEqual([{ url: 'https://ref.test', title: 'Ref title' }]);
+  });
+
+  it('handles CRLF line endings', () => {
+    const md = `# T\r\n\r\n## S\r\n\r\n- [ ] One\r\n- [ ] Two\r\n`;
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items.map(i => i.title)).toEqual(['One', 'Two']);
   });
 });
