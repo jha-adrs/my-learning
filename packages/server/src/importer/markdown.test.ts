@@ -24,4 +24,17 @@ describe('parseMarkdown — track + description', () => {
     const parsed = parseMarkdown(md);
     expect(parsed.track.tags).toEqual(['learning', 'rust']);
   });
+
+  it('does not extract tags from prose containing inline code', () => {
+    const md = '# T\n\nUse the `tags: optional` flag.\n\n## S\n\n- [ ] x\n';
+    const parsed = parseMarkdown(md);
+    expect(parsed.track.tags).toBeUndefined();
+    expect(parsed.track.description).toContain('tags: optional');
+  });
+
+  it('dedupes tags', () => {
+    const md = '# T\n\n`tags: rust, Rust, RUST, learning`\n\n## S\n\n- [ ] x\n';
+    const parsed = parseMarkdown(md);
+    expect(parsed.track.tags).toEqual(['rust', 'learning']);
+  });
 });

@@ -33,13 +33,18 @@ function nodesToMarkdown(nodes: Root['children']): string {
 
 function extractTagsFromInlineCode(nodes: Root['children']): string[] | undefined {
   for (const node of nodes) {
-    if (node.type === 'paragraph') {
-      for (const child of node.children) {
-        if (child.type === 'inlineCode') {
-          const m = TAGS_REGEX.exec((child as InlineCode).value);
-          if (m) return m[1].split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-        }
+    if (node.type !== 'paragraph') continue;
+    if (node.children.length !== 1) continue;
+    const only = node.children[0];
+    if (only.type !== 'inlineCode') continue;
+    const m = TAGS_REGEX.exec(only.value);
+    if (m) {
+      const seen = new Set<string>();
+      const out: string[] = [];
+      for (const t of m[1].split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)) {
+        if (!seen.has(t)) { seen.add(t); out.push(t); }
       }
+      return out;
     }
   }
   return undefined;
