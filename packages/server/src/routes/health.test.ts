@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createApp } from '../app.js';
+import { makeTestDb } from '../db/test-helpers.js';
 
 const cfg = {
   AUTH_PASSWORD: 'p',
@@ -15,7 +16,7 @@ const cfg = {
 
 describe('GET /api/health', () => {
   it('returns 200 with ok=true', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/health');
     expect(res.status).toBe(200);
     const body = await res.json() as { ok: boolean; version: string; uptime_s: number };

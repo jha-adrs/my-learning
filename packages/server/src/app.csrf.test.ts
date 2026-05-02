@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createApp } from './app.js';
+import { makeTestDb } from './db/test-helpers.js';
 
 const cfg = {
   AUTH_PASSWORD: 'p',
@@ -15,7 +16,7 @@ const cfg = {
 
 describe('CSRF', () => {
   it('blocks POST with mismatched Origin', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/auth/login', {
       method: 'POST',
       headers: {
@@ -28,7 +29,7 @@ describe('CSRF', () => {
   });
 
   it('allows POST with matching Origin', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/auth/login', {
       method: 'POST',
       headers: {
@@ -42,7 +43,7 @@ describe('CSRF', () => {
   });
 
   it('allows POST when Origin header is missing (curl etc.)', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

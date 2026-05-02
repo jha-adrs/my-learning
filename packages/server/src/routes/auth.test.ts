@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createApp } from '../app.js';
+import { makeTestDb } from '../db/test-helpers.js';
 
 const cfg = {
   AUTH_PASSWORD: 'hunter2',
@@ -15,7 +16,7 @@ const cfg = {
 
 describe('auth routes', () => {
   it('rejects login with wrong password', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -25,7 +26,7 @@ describe('auth routes', () => {
   });
 
   it('issues a Set-Cookie on correct password', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -39,14 +40,14 @@ describe('auth routes', () => {
   });
 
   it('GET /api/auth/me reports unauthenticated when no cookie', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const res = await app.request('/api/auth/me');
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ authenticated: false });
   });
 
   it('GET /api/auth/me reports authenticated with valid cookie', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const login = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -58,7 +59,7 @@ describe('auth routes', () => {
   });
 
   it('logout clears the cookie', async () => {
-    const app = createApp({ config: cfg });
+    const app = createApp({ config: cfg, db: makeTestDb() });
     const login = await app.request('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
