@@ -53,3 +53,72 @@ describe('parseMarkdown — sections', () => {
     expect(() => parseMarkdown(md)).toThrow(/at least one section/i);
   });
 });
+
+describe('parseMarkdown — items', () => {
+  it('extracts plain task items', () => {
+    const md = `# T\n\n## S\n\n- [ ] First\n- [x] Second\n`;
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items.map(i => i.title)).toEqual(['First', 'Second']);
+    expect(items.every(i => i.type === undefined)).toBe(true);
+  });
+
+  it('extracts type=resource when item title is a markdown link', () => {
+    const md = `# T\n\n## S\n\n- [ ] [Watch this](https://x.test)\n`;
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items[0].title).toBe('Watch this');
+    expect(items[0].type).toBe('resource');
+    expect(items[0].url).toBe('https://x.test');
+  });
+
+  it('parses inline-code metadata: type, due, url', () => {
+    const md = `# T\n\n## S\n\n- [ ] Do thing \`type:milestone due:2026-05-01\`\n`;
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items[0].title).toBe('Do thing');
+    expect(items[0].type).toBe('milestone');
+    expect(items[0].due_date).toBe('2026-05-01');
+  });
+
+  it('captures indented notes as markdown', () => {
+    const md = [
+      '# T',
+      '',
+      '## S',
+      '',
+      '- [ ] Read chapter 4',
+      '',
+      '  Take careful notes.',
+      '',
+      '  Multiple paragraphs allowed.',
+      '',
+    ].join('\n');
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items[0].notes).toContain('Take careful notes.');
+    expect(items[0].notes).toContain('Multiple paragraphs allowed.');
+  });
+
+  it('extracts supplementary links from `Reference:` lines in notes', () => {
+    const md = [
+      '# T',
+      '',
+      '## S',
+      '',
+      '- [ ] Read chapter 4',
+      '',
+      '  Some notes.',
+      '',
+      '  - Reference: https://a.test — Alpha',
+      '  - Link: https://b.test',
+      '',
+    ].join('\n');
+    const items = parseMarkdown(md).track.sections[0].items;
+    expect(items[0].links).toEqual([
+      { url: 'https://a.test', title: 'Alpha' },
+      { url: 'https://b.test' },
+    ]);
+  });
+
+  it('throws when an item has no title', () => {
+    const md = `# T\n\n## S\n\n- [ ]   \n`;
+    expect(() => parseMarkdown(md)).toThrow(/item is missing a title/i);
+  });
+});

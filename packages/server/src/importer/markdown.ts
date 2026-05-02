@@ -3,7 +3,7 @@ import remarkParse from 'remark-parse';
 import remarkGfm from 'remark-gfm';
 import remarkStringify from 'remark-stringify';
 import { toString as mdastToString } from 'mdast-util-to-string';
-import type { Root, Heading, InlineCode } from 'mdast';
+import type { Root, Heading, Paragraph, List, ListItem, InlineCode } from 'mdast';
 import { ParseError } from '../lib/errors.js';
 
 const TAGS_REGEX = /^tags:\s*(.+)$/i;
@@ -50,6 +50,93 @@ function extractTagsFromInlineCode(nodes: Root['children']): string[] | undefine
   return undefined;
 }
 
+const META_REGEX = /(?:^|\s)`((?:type|due|url):[^\s`]+(?:\s+(?:type|due|url):[^\s`]+)*)`/;
+const REFERENCE_LINE = /^(?:Reference|Link):\s*(\S+)(?:\s+(?:—|-)\s+(.+))?$/;
+
+function parseItems(list: List): RawItem[] {
+  const out: RawItem[] = [];
+  for (const li of list.children) {
+    if (li.type !== 'listItem') continue;
+    out.push(parseSingleItem(li as ListItem));
+  }
+  return out;
+}
+
+function parseSingleItem(li: ListItem): RawItem {
+  // First child paragraph is the item label
+  const firstPara = li.children.find((n) => n.type === 'paragraph') as Paragraph | undefined;
+  if (!firstPara) throw new ParseError('item is missing a title', { line: lineOf(li) });
+
+  // Reconstruct the label string by walking children
+  let labelText = '';
+  let resourceUrl: string | undefined;
+  for (const child of firstPara.children) {
+    if (child.type === 'text') labelText += child.value;
+    else if (child.type === 'link') {
+      const linkText = mdastToString(child).trim();
+      labelText += linkText;
+      resourceUrl = child.url;
+    } else if (child.type === 'inlineCode') {
+      labelText += '`' + child.value + '`';
+    } else {
+      labelText += mdastToString(child);
+    }
+  }
+  // Strip the leading checkbox prefix if remark-gfm didn't already consume it
+  labelText = labelText.replace(/^\[[ xX]\]\s*/, '').trim();
+
+  // Extract metadata `key:value key:value`
+  const meta: Record<string, string> = {};
+  const metaMatch = META_REGEX.exec(labelText);
+  if (metaMatch) {
+    for (const pair of metaMatch[1].split(/\s+/)) {
+      const [k, ...rest] = pair.split(':');
+      meta[k] = rest.join(':');
+    }
+    labelText = labelText.replace(metaMatch[0], '').trim();
+  }
+  if (!labelText) throw new ParseError('item is missing a title', { line: lineOf(li) });
+
+  // Notes = everything after the first paragraph, with Reference: lines extracted
+  const notesNodes = li.children.filter((n) => n !== firstPara);
+  const links: RawLink[] = [];
+
+  // Walk lists in notesNodes for Reference: lines
+  function harvestReferences(nodes: Root['children']): Root['children'] {
+    return nodes.filter((node) => {
+      if (node.type !== 'list') return true;
+      const list = node as List;
+      const survivors: List['children'] = [];
+      for (const sub of list.children) {
+        if (sub.type !== 'listItem') { survivors.push(sub); continue; }
+        const subText = mdastToString(sub).trim();
+        const m = REFERENCE_LINE.exec(subText);
+        if (m) {
+          links.push({ url: m[1], ...(m[2] ? { title: m[2].trim() } : {}) });
+        } else {
+          survivors.push(sub);
+        }
+      }
+      (list as List & { children: List['children'] }).children = survivors;
+      return survivors.length > 0;
+    });
+  }
+
+  const cleanedNotesNodes = harvestReferences(notesNodes as Root['children']);
+  const notes = nodesToMarkdown(cleanedNotesNodes) || undefined;
+
+  const item: RawItem = { title: labelText };
+  if (resourceUrl) { item.type = 'resource'; item.url = resourceUrl; }
+  if (meta.type && ['task', 'resource', 'milestone', 'note'].includes(meta.type)) {
+    item.type = meta.type as RawItem['type'];
+  }
+  if (meta.due) item.due_date = meta.due;
+  if (meta.url) item.url = meta.url;
+  if (notes) item.notes = notes;
+  if (links.length) item.links = links;
+  return item;
+}
+
 export function parseMarkdown(md: string): RawPayload {
   const tree = unified().use(remarkParse).use(remarkGfm).parse(md) as Root;
 
@@ -91,10 +178,11 @@ export function parseMarkdown(md: string): RawPayload {
     // Section description: leading non-list nodes
     const firstListIdx = slab.findIndex((n) => n.type === 'list');
     const descSlab = firstListIdx === -1 ? slab : slab.slice(0, firstListIdx);
+    const itemsList = firstListIdx === -1 ? null : (slab[firstListIdx] as List);
     sections.push({
       title: sectionTitle,
       description: nodesToMarkdown(descSlab) || undefined,
-      items: [], // populated in M2.5
+      items: itemsList ? parseItems(itemsList) : [],
     });
   }
   if (sections.length === 0) throw new ParseError('document must contain at least one section (`## Heading`)', { line: 1 });
