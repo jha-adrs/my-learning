@@ -79,4 +79,30 @@ describe('ImportPayloadSchema', () => {
     });
     expect(r.success).toBe(false);
   });
+
+  it('rejects whitespace-only track title', () => {
+    const r = ImportPayloadSchema.safeParse({
+      schema_version: '1',
+      track: { title: '   ', sections: [{ title: 's', items: [] }] },
+    });
+    expect(r.success).toBe(false);
+  });
+
+  it('defaults tags to empty array when omitted', () => {
+    const r = ImportPayloadSchema.safeParse({
+      schema_version: '1',
+      track: { title: 't', sections: [{ title: 's', items: [] }] },
+    });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data.track.tags).toEqual([]);
+  });
+
+  it('rejects > 100 sections', () => {
+    const sections = Array.from({ length: 101 }, (_, i) => ({ title: `s${i}`, items: [] }));
+    const r = ImportPayloadSchema.safeParse({
+      schema_version: '1',
+      track: { title: 't', sections },
+    });
+    expect(r.success).toBe(false);
+  });
 });
