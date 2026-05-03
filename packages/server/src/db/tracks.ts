@@ -136,7 +136,14 @@ export function getFullTrack(db: Database, id: number): TrackFullRow | null {
   }) as TrackFullRow;
 }
 
-export function listTracks(db: Database): TrackSummary[] {
+export interface ListFilters {
+  tag?: string;
+  status?: Status;
+  q?: string;
+  sort?: 'recent' | 'alpha' | 'progress' | 'newest';
+}
+
+export function listTracks(db: Database, filters: ListFilters = {}): TrackSummary[] {
   const tracks = db.prepare('SELECT id, title, created_at, updated_at FROM tracks ORDER BY updated_at DESC').all() as Array<{
     id: number; title: string; created_at: string; updated_at: string;
   }>;
@@ -162,7 +169,7 @@ export function listTracks(db: Database): TrackSummary[] {
   const lastJournalByTrack = new Map(lastJournal.map(r => [r.track_id, r.last_ts]));
   const statByTrack = new Map(stats.map(s => [s.track_id, s]));
 
-  return tracks.map((t) => {
+  let result = tracks.map((t) => {
     const s = statByTrack.get(t.id);
     const total = s?.total ?? 0;
     const completed = s?.completed ?? 0;
@@ -182,6 +189,21 @@ export function listTracks(db: Database): TrackSummary[] {
       created_at: t.created_at, updated_at: t.updated_at,
     }) as TrackSummary;
   });
+
+  if (filters.tag) result = result.filter(r => r.tags.includes(filters.tag!));
+  if (filters.status) result = result.filter(r => r.status === filters.status);
+  if (filters.q) {
+    const q = filters.q.toLowerCase();
+    result = result.filter(r => r.title.toLowerCase().includes(q));
+  }
+  switch (filters.sort ?? 'recent') {
+    case 'alpha':    result.sort((a, b) => a.title.localeCompare(b.title)); break;
+    case 'newest':   result.sort((a, b) => b.created_at.localeCompare(a.created_at)); break;
+    case 'progress': result.sort((a, b) => b.progress_pct - a.progress_pct); break;
+    case 'recent':
+    default: result.sort((a, b) => (b.last_activity_at ?? '').localeCompare(a.last_activity_at ?? '')); break;
+  }
+  return result;
 }
 
 export function deleteTrack(db: Database, id: number): boolean {
