@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { zValidator } from '@hono/zod-validator';
 import {
   ImportRequestSchema, IdParamSchema, TracksListQuerySchema,
-  TrackPatchSchema,
+  TrackPatchSchema, ExportQuerySchema,
 } from '@my-learning/shared';
 import type { Db } from '../db/connection.js';
 import { insertImportedTrack, listTracks, getFullTrack, updateTrackTags, deleteTrack } from '../db/tracks.js';
@@ -10,6 +10,8 @@ import { authMiddleware } from '../auth/middleware.js';
 import type { AppConfig } from '../lib/config.js';
 import { parsePayload } from '../importer/parse.js';
 import { NotFoundError } from '../lib/errors.js';
+import { trackToImportPayload } from '../exporter/json.js';
+import { trackToMarkdown } from '../exporter/markdown.js';
 
 export function createTracksRouter(config: AppConfig, db: Db) {
   return new Hono()
@@ -39,6 +41,30 @@ export function createTracksRouter(config: AppConfig, db: Db) {
       const { id } = c.req.valid('param');
       if (!deleteTrack(db, id)) throw new NotFoundError(`track ${id}`);
       return c.body(null, 204);
+    })
+    .get('/:id/export', zValidator('param', IdParamSchema), zValidator('query', ExportQuerySchema), (c) => {
+      const { id } = c.req.valid('param');
+      const { format } = c.req.valid('query');
+      const t = getFullTrack(db, id);
+      if (!t) throw new NotFoundError(`track ${id}`);
+      if (format === 'json') {
+        const body = JSON.stringify(trackToImportPayload(t), null, 2);
+        return new Response(body, {
+          status: 200,
+          headers: {
+            'content-type': 'application/json; charset=utf-8',
+            'content-disposition': `attachment; filename="${t.title.replace(/[^a-z0-9-]/gi, '_')}.json"`,
+          },
+        });
+      }
+      const md = trackToMarkdown(t);
+      return new Response(md, {
+        status: 200,
+        headers: {
+          'content-type': 'text/markdown; charset=utf-8',
+          'content-disposition': `attachment; filename="${t.title.replace(/[^a-z0-9-]/gi, '_')}.md"`,
+        },
+      });
     })
     .post('/import', zValidator('json', ImportRequestSchema), (c) => {
       const { format, payload } = c.req.valid('json');
