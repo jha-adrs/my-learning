@@ -9,8 +9,10 @@ import { createTagsRouter } from './routes/tags.js';
 import { originCheck } from './middleware/csrf-origin.js';
 import type { AppConfig } from './lib/config.js';
 import type { Db } from './db/connection.js';
+import { loadTemplates, templatesDir } from './templates/loader.js';
+import { createTemplatesRouter } from './routes/templates.js';
 
-export function createApp(opts: { config: AppConfig; db: Db }) {
+export function createApp(opts: { config: AppConfig; db: Db; templatesDir?: string }) {
   const app = new Hono();
   app.onError(errorHandler);
   app.use('*', originCheck({
@@ -26,5 +28,7 @@ export function createApp(opts: { config: AppConfig; db: Db }) {
   app.route('/api/tracks', createTrackJournalRouter(opts.config, opts.db));
   app.route('/api/log', createLogEntryRouter(opts.config, opts.db));
   app.route('/api/tags', createTagsRouter(opts.config, opts.db));
+  const templates = loadTemplates(opts.templatesDir ?? templatesDir());
+  app.route('/api/prompt-templates', createTemplatesRouter(opts.config, templates));
   return app;
 }

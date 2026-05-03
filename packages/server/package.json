@@ -14,6 +14,7 @@
     "@hono/zod-validator": "^0.4.0",
     "@my-learning/shared": "workspace:*",
     "better-sqlite3": "^11.3.0",
+    "gray-matter": "^4.0.3",
     "hono": "^4.6.0",
     "jose": "^5.9.0",
     "mdast-util-to-string": "^4.0.0",
