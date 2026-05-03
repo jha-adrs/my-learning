@@ -210,3 +210,16 @@ export function deleteTrack(db: Database, id: number): boolean {
   const r = db.prepare('DELETE FROM tracks WHERE id = ?').run(id);
   return r.changes > 0;
 }
+
+export function updateTrackTags(db: Database, id: number, tags: string[]): boolean {
+  const exists = db.prepare('SELECT 1 FROM tracks WHERE id = ?').get(id);
+  if (!exists) return false;
+  const tx = db.transaction(() => {
+    db.prepare('DELETE FROM track_tags WHERE track_id = ?').run(id);
+    const ins = db.prepare('INSERT INTO track_tags (track_id, tag) VALUES (?, ?)');
+    for (const t of tags) ins.run(id, t.toLowerCase());
+    db.prepare(`UPDATE tracks SET updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?`).run(id);
+  });
+  tx();
+  return true;
+}
