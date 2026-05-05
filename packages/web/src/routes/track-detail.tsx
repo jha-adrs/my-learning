@@ -8,6 +8,7 @@ import { ProgressBar } from '../components/track/ProgressBar';
 import { StatusPill } from '../components/track/StatusPill';
 import { SectionList } from '../components/track/SectionList';
 import { MarkdownView } from '../components/markdown/MarkdownView';
+import { JournalPanel } from '../components/track/JournalPanel';
 import { toast } from 'sonner';
 import { Trash2, Download } from 'lucide-react';
 
@@ -79,10 +80,7 @@ export default function TrackDetailPage() {
       </div>
 
       <aside className="lg:sticky lg:top-4 self-start">
-        <div className="rounded-lg border p-4 space-y-2">
-          <h3 className="font-semibold">Journal</h3>
-          <p className="text-sm text-muted-foreground">Coming in M7.</p>
-        </div>
+        <JournalPanel trackId={t.id} />
       </aside>
     </div>
   );
