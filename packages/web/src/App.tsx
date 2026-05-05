@@ -5,6 +5,7 @@ import { AppShell } from './components/layout/AppShell';
 
 const LoginPage = lazy(() => import('./routes/login'));
 const DashboardPage = lazy(() => import('./routes/dashboard'));
+const TrackDetailPage = lazy(() => import('./routes/track-detail'));
 
 function NotFound() {
   return <div className="p-8">Not found.</div>;
@@ -18,6 +19,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<RequireAuth><AppShell><Outlet /></AppShell></RequireAuth>}>
             <Route path="/" element={<DashboardPage />} />
+            <Route path="/tracks/:id" element={<TrackDetailPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
