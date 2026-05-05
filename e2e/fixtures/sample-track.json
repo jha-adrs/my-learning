@@ -1,0 +1,16 @@
+{
+  "schema_version": "1",
+  "track": {
+    "title": "E2E Test Track",
+    "tags": ["e2e"],
+    "sections": [
+      {
+        "title": "Phase 1",
+        "items": [
+          { "title": "First task" },
+          { "title": "Second task", "type": "milestone" }
+        ]
+      }
+    ]
+  }
+}

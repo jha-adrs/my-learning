@@ -27,7 +27,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await auth.login(values.password);
-      qc.invalidateQueries({ queryKey: ['auth-me'] });
+      qc.setQueryData(['auth-me'], { authenticated: true });
       nav(params.get('next') ?? '/', { replace: true });
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) setError('Wrong password.');
