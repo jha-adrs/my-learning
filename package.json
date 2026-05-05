@@ -13,7 +13,8 @@
     "test:e2e": "playwright test",
     "typecheck": "pnpm -r typecheck",
     "lint": "eslint . && prettier --check .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "setup:env": "node -e \"const fs=require('fs');if(!fs.existsSync('.env')){const t=fs.readFileSync('.env.example','utf-8').replace('SESSION_SECRET=','SESSION_SECRET='+require('crypto').randomBytes(32).toString('hex'));fs.writeFileSync('.env',t);console.log('Wrote .env. Set AUTH_PASSWORD then run pnpm dev.');}else{console.log('.env already exists.')}\""
   },
   "devDependencies": {
     "@playwright/test": "^1.48.0",
