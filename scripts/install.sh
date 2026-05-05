@@ -28,15 +28,10 @@ PORT=3000
 NODE_ENV=production
 EOF
 
-# 3. Extract bundle (tarball already at /tmp/my-learning.tar.gz)
+# 3. Extract bundle (tarball already at /tmp/my-learning.tar.gz).
+#    Tarball includes node_modules already (built by `pnpm deploy` on dev machine),
+#    so no install step is needed on the VPS. Node 20 is the only runtime dep.
 sudo -u my-learning tar -xzf /tmp/my-learning.tar.gz -C "$INSTALL_DIR"
-
-# 3a. Install production runtime deps (requires pnpm on VPS)
-if ! command -v pnpm >/dev/null; then
-  echo "ERROR: pnpm not installed on VPS. Run: corepack enable && corepack prepare pnpm@latest --activate"
-  exit 1
-fi
-sudo -u my-learning bash -c "cd $INSTALL_DIR && pnpm install --prod --frozen-lockfile --ignore-workspace"
 
 # 4. systemd unit
 sudo tee /etc/systemd/system/my-learning.service >/dev/null <<UNIT

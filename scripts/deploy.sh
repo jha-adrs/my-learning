@@ -15,40 +15,36 @@ if [[ -z "${AUTH_PASSWORD:-}" ]]; then
 fi
 [[ -n "$AUTH_PASSWORD" ]] || { echo "AUTH_PASSWORD required"; exit 1; }
 
-# 1. Build
+# 1. Install workspace deps
 pnpm install --frozen-lockfile
-pnpm build
 
-# 2. Stage bundle (server dist + migrations + web dist + prompt-templates + install.sh)
+# 2. Build server bundle + web bundle
+pnpm -F @my-learning/server build
+pnpm -F @my-learning/web build
+
+# 3. Use `pnpm deploy` to produce a flat self-contained directory.
+#    Includes a flat package.json, flat pnpm-lock.yaml, and node_modules with
+#    workspace deps already inlined and native modules already built.
 STAGING=$(mktemp -d)
-mkdir -p "$STAGING"
+pnpm --filter @my-learning/server --prod deploy "$STAGING/app"
+# Move all files (including dotfiles) from app/ up to staging root, then drop app/.
+shopt -s dotglob nullglob
+mv "$STAGING/app"/* "$STAGING/"
+shopt -u dotglob nullglob
+rmdir "$STAGING/app"
+
+# 4. Layer on the bundle artifacts
 cp -r packages/server/dist "$STAGING/dist"
 cp -r packages/server/migrations "$STAGING/migrations"
 cp -r packages/web/dist "$STAGING/web"
 cp -r prompt-templates "$STAGING/prompt-templates"
 cp scripts/install.sh "$STAGING/install.sh"
 
-# Production package.json — strip workspace deps, keep only runtime deps that the bundle externalizes
-node -e "
-  const pkg = require('./packages/server/package.json');
-  const out = {
-    name: pkg.name,
-    version: pkg.version,
-    private: true,
-    type: 'module',
-    dependencies: Object.fromEntries(
-      Object.entries(pkg.dependencies).filter(([k]) => k !== '@my-learning/shared')
-    ),
-  };
-  require('fs').writeFileSync('$STAGING/package.json', JSON.stringify(out, null, 2));
-"
-cp pnpm-lock.yaml "$STAGING/pnpm-lock.yaml"
-
-# 3. Tarball
+# 5. Tarball
 TARBALL=$(mktemp -t my-learning-XXXXXX.tar.gz)
 tar -czf "$TARBALL" -C "$STAGING" .
 
-# 4. Push and run
+# 6. Push and run
 ssh "$VPS_HOST" 'sudo mkdir -p /opt/my-learning && sudo chown $(whoami) /opt/my-learning'
 scp "$TARBALL" "$VPS_HOST:/tmp/my-learning.tar.gz"
 ssh "$VPS_HOST" "
@@ -58,7 +54,7 @@ ssh "$VPS_HOST" "
   rm -f /tmp/install.sh
 "
 
-# 5. Health check from outside
+# 7. Health check from outside
 for i in $(seq 1 30); do
   if curl -fsS "https://$PUBLIC_HOST/api/health" >/dev/null 2>&1; then
     echo "OK: https://$PUBLIC_HOST/ is up"
