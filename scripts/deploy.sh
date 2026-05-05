@@ -28,6 +28,22 @@ cp -r packages/web/dist "$STAGING/web"
 cp -r prompt-templates "$STAGING/prompt-templates"
 cp scripts/install.sh "$STAGING/install.sh"
 
+# Production package.json — strip workspace deps, keep only runtime deps that the bundle externalizes
+node -e "
+  const pkg = require('./packages/server/package.json');
+  const out = {
+    name: pkg.name,
+    version: pkg.version,
+    private: true,
+    type: 'module',
+    dependencies: Object.fromEntries(
+      Object.entries(pkg.dependencies).filter(([k]) => k !== '@my-learning/shared')
+    ),
+  };
+  require('fs').writeFileSync('$STAGING/package.json', JSON.stringify(out, null, 2));
+"
+cp pnpm-lock.yaml "$STAGING/pnpm-lock.yaml"
+
 # 3. Tarball
 TARBALL=$(mktemp -t my-learning-XXXXXX.tar.gz)
 tar -czf "$TARBALL" -C "$STAGING" .
