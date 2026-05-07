@@ -24,7 +24,7 @@ SESSION_SECRET=$SESSION_SECRET
 DATABASE_PATH=$DATA_DIR/data.sqlite3
 BACKUP_DIR=$DATA_DIR/backups
 PUBLIC_HOST=$PUBLIC_HOST
-PORT=3000
+PORT=${PORT:-3000}
 NODE_ENV=production
 EOF
 
@@ -58,21 +58,26 @@ PrivateTmp=true
 WantedBy=multi-user.target
 UNIT
 
-# 5. Caddy snippet (only if Caddy is present)
-if command -v caddy >/dev/null; then
+# 5. Caddy snippet — skipped when SKIP_CADDY=1 or Caddy isn't installed.
+#    Manages a single drop-in file under /etc/caddy/sites/ and (if needed)
+#    adds an `import sites/*.caddy` line to the main Caddyfile.
+if [[ "${SKIP_CADDY:-0}" == "1" ]]; then
+  echo "INFO: SKIP_CADDY=1 — leaving Caddy untouched. Configure your reverse proxy to point $PUBLIC_HOST -> localhost:${PORT:-3000}."
+elif command -v caddy >/dev/null; then
   sudo mkdir -p /etc/caddy/sites
   sudo tee "/etc/caddy/sites/my-learning.caddy" >/dev/null <<EOF
 $PUBLIC_HOST {
   encode zstd gzip
-  reverse_proxy localhost:3000
+  reverse_proxy localhost:${PORT:-3000}
 }
 EOF
   if ! grep -q '^import sites/\*' /etc/caddy/Caddyfile 2>/dev/null; then
+    echo "INFO: appending 'import sites/*.caddy' to /etc/caddy/Caddyfile"
     echo 'import sites/*.caddy' | sudo tee -a /etc/caddy/Caddyfile >/dev/null
   fi
   sudo systemctl reload caddy
 else
-  echo "WARN: caddy not installed; configure your reverse proxy manually to point $PUBLIC_HOST -> localhost:3000"
+  echo "WARN: caddy not installed; configure your reverse proxy manually to point $PUBLIC_HOST -> localhost:${PORT:-3000}."
 fi
 
 # 6. Reload + (re)start
@@ -81,9 +86,10 @@ sudo systemctl enable --now my-learning
 sudo systemctl restart my-learning
 
 # 7. Wait for health (30s timeout)
+HEALTH_PORT=${PORT:-3000}
 for i in $(seq 1 30); do
-  if curl -fsS http://localhost:3000/api/health >/dev/null 2>&1; then
-    echo "OK: service healthy"
+  if curl -fsS "http://localhost:${HEALTH_PORT}/api/health" >/dev/null 2>&1; then
+    echo "OK: service healthy on port $HEALTH_PORT"
     exit 0
   fi
   sleep 1

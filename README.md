@@ -39,6 +39,16 @@ Prompts once for `AUTH_PASSWORD` (or read from `$AUTH_PASSWORD` env). On exit, t
 
 Re-running deploys without losing data, sessions, or the `SESSION_SECRET`.
 
+### Coexisting with other sites on the same VPS
+
+If port 3000 is taken or you don't want the installer to touch Caddy:
+
+```bash
+PORT=3010 SKIP_CADDY=1 ./scripts/deploy.sh user@vps.example.com learn.example.com
+```
+
+See [docs/operations.md](docs/operations.md#deploying-alongside-existing-websites-on-the-same-vps) for details.
+
 ## What's inside
 
 - `packages/server/` — Hono + better-sqlite3 backend (Node 20 ESM)

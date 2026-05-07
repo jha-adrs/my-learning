@@ -26,6 +26,62 @@ Same command as initial deploy. `SESSION_SECRET` is preserved (cookies survive);
 AUTH_PASSWORD=newpass ./scripts/deploy.sh user@vps learn.example.com
 ```
 
+## Deploying alongside existing websites on the same VPS
+
+The defaults are designed to be safe alongside other services, but two settings may need to change:
+
+### Port (default 3000)
+
+If another app on the VPS uses port 3000, set `PORT` when deploying:
+
+```bash
+PORT=3010 ./scripts/deploy.sh user@vps learn.example.com
+```
+
+The Caddy reverse-proxy snippet (if managed by us) is generated using the same port, so your public URL is unaffected.
+
+To change the port on a deployed instance, edit `/etc/my-learning/env` on the VPS and `sudo systemctl restart my-learning`. If Caddy is also managed by us, edit `/etc/caddy/sites/my-learning.caddy` to match and reload Caddy.
+
+### Caddy
+
+By default, if Caddy is installed on the VPS, the installer:
+
+1. Creates `/etc/caddy/sites/` if missing.
+2. Drops a snippet at `/etc/caddy/sites/my-learning.caddy` that reverse-proxies your `PUBLIC_HOST` to `localhost:PORT`.
+3. Appends `import sites/*.caddy` to `/etc/caddy/Caddyfile` if that line is not already present.
+4. Reloads Caddy.
+
+If your Caddyfile already uses a different layout (e.g., a single file with all sites declared inline) and you don't want the installer to touch it, opt out:
+
+```bash
+SKIP_CADDY=1 ./scripts/deploy.sh user@vps learn.example.com
+```
+
+Then add a stanza to your existing Caddyfile manually:
+
+```caddy
+learn.example.com {
+  encode zstd gzip
+  reverse_proxy localhost:3000   # or whichever PORT you set
+}
+```
+
+And reload: `sudo systemctl reload caddy`.
+
+### Other VPS coexistence considerations
+
+Our scripts touch only these locations, all uniquely namespaced:
+
+| Path | Purpose |
+|---|---|
+| `/opt/my-learning/` | App bundle (dist, web, migrations, prompt-templates, node_modules) |
+| `/var/lib/my-learning/` | SQLite database + daily backups |
+| `/etc/my-learning/` | Env file with secrets |
+| `/etc/systemd/system/my-learning.service` | systemd unit |
+| `/etc/caddy/sites/my-learning.caddy` | Caddy snippet (if Caddy managed) |
+
+The `my-learning` system user is created on first install. None of these collide with anything you already run unless you happen to use the exact same name for another service.
+
 ## Restore from a backup snapshot
 
 ```bash

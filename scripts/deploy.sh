@@ -5,7 +5,11 @@ VPS_HOST="${1:-}"
 PUBLIC_HOST="${2:-}"
 if [[ -z "$VPS_HOST" || -z "$PUBLIC_HOST" ]]; then
   echo "usage: $0 <user@vps> <public-host>"
-  echo "Optional env: AUTH_PASSWORD (will be prompted if missing)"
+  echo ""
+  echo "Optional env vars:"
+  echo "  AUTH_PASSWORD      login password (prompted if missing)"
+  echo "  PORT               internal Hono port on the VPS (default 3000)"
+  echo "  SKIP_CADDY=1       don't touch Caddy config (manage your own reverse proxy)"
   exit 1
 fi
 
@@ -50,7 +54,9 @@ scp "$TARBALL" "$VPS_HOST:/tmp/my-learning.tar.gz"
 ssh "$VPS_HOST" "
   cd /tmp
   tar -xzf /tmp/my-learning.tar.gz install.sh
-  AUTH_PASSWORD='$AUTH_PASSWORD' PUBLIC_HOST='$PUBLIC_HOST' bash /tmp/install.sh
+  AUTH_PASSWORD='$AUTH_PASSWORD' PUBLIC_HOST='$PUBLIC_HOST' \
+    PORT='${PORT:-}' SKIP_CADDY='${SKIP_CADDY:-}' \
+    bash /tmp/install.sh
   rm -f /tmp/install.sh
 "
 
