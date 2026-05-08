@@ -1,0 +1,76 @@
+{
+  "schema_version": "1",
+  "track": {
+    "title": "Find a new senior engineering role (6 months)",
+    "description": "A 6-month structured job search for a senior software engineer. Five phases: research, prep, apply, interview, decide.\n\nAssumptions: currently employed, looking deliberately rather than urgently. Targeting ~3–5 hours per week of search activity, ramping up during the apply/interview phases.\n\nThe single biggest mistake in a job search is starting with applications. Don't. Start with research and self-knowledge — applications are noise without them.",
+    "tags": ["career", "job-search", "life-goal"],
+    "sections": [
+      {
+        "title": "Phase 1 — Research (weeks 1–4)",
+        "description": "Before touching a job board, figure out what 'good' looks like for your next role. Most search dissatisfaction comes from accepting the wrong offer because you didn't define 'right' first.",
+        "items": [
+          { "title": "Write: a 'priorities document' — comp, scope, location, autonomy, mission", "type": "task", "notes": "Rank these. Realistically only 2 will be top-tier; the rest negotiate." },
+          { "title": "List: 20 companies that plausibly match", "type": "task", "notes": "Cast wide. You'll narrow down later." },
+          { "title": "List: 5 companies you'd love to work at, even if no current opening", "type": "task" },
+          { "title": "Read: \"Levels.fyi guide to the senior engineering market\"", "type": "resource", "url": "https://www.levels.fyi/blog/" },
+          { "title": "Read: \"Staff Engineer\" by Will Larson — chapters 1–3", "type": "resource", "url": "https://staffeng.com/book", "notes": "Even if you're not targeting Staff, this clarifies senior-ICN expectations across companies." },
+          { "title": "Talk to 5 people in roles like the one you want", "type": "task", "notes": "Coffee chats. Ask: what's hard, what's surprising, what would they have known earlier." },
+          { "title": "Milestone: priorities doc + shortlist of 10 target companies", "type": "milestone", "due_date": "2026-06-05" }
+        ]
+      },
+      {
+        "title": "Phase 2 — Prep (weeks 5–8)",
+        "description": "Sharpen the assets you'll send out: resume, portfolio, references, interview readiness. Don't rush; an extra week here saves 4 weeks of bad interviews later.",
+        "items": [
+          { "title": "Resume rewrite: outcomes-focused, ≤2 pages", "type": "task", "notes": "Each bullet has a verb + a number. 'Improved performance' → 'Cut p95 latency 60% by replacing the join-heavy query with a denormalized read model.'" },
+          { "title": "Get 3 trusted people to roast the resume", "type": "task" },
+          { "title": "Update LinkedIn to match", "type": "task" },
+          { "title": "List: 3 references + ask them in advance", "type": "task" },
+          { "title": "Practice: 10 LeetCode mediums (warm up only — don't grind)", "type": "task" },
+          { "title": "Practice: 3 system design problems with a peer", "type": "task", "links": [{ "url": "https://github.com/donnemartin/system-design-primer", "title": "System Design Primer" }] },
+          { "title": "Practice: write a '30/60/90 day plan' for one of your target roles", "type": "task" },
+          { "title": "Read: \"Cracking the PM Interview\" — the behavioral interview chapter only", "type": "resource", "url": "https://www.crackingthepminterview.com/" },
+          { "title": "Milestone: resume + LinkedIn done, 5 mock interviews completed", "type": "milestone", "due_date": "2026-07-03" }
+        ]
+      },
+      {
+        "title": "Phase 3 — Apply (weeks 9–14)",
+        "description": "Now apply. Quality > quantity — 5 well-crafted applications per week beats 30 cold form-fills.",
+        "items": [
+          { "title": "Apply to top-5 dream companies first", "type": "task", "notes": "Counterintuitive: apply to dream companies BEFORE you're warmed up. They take longest. By the time later apps land you'll already be in process there." },
+          { "title": "Reach out to your network: 'I'm looking — here's what I want'", "type": "task", "notes": "Direct, specific, includes link to your priorities doc." },
+          { "title": "Per week: 5 targeted applications with custom cover letter", "type": "task" },
+          { "title": "Per week: 3 cold-outreach DMs to engineers at target companies", "type": "task" },
+          { "title": "Set up: tracking spreadsheet (company, role, applied date, contact, status)", "type": "task" },
+          { "title": "Milestone: 30 applications submitted, 5+ first-round interviews scheduled", "type": "milestone", "due_date": "2026-08-14" }
+        ]
+      },
+      {
+        "title": "Phase 4 — Interview (weeks 15–22)",
+        "description": "Interview season. Things will overlap and feel chaotic. Manage your energy, keep notes after every loop.",
+        "items": [
+          { "title": "After every interview: write a 5-min retrospective (what went well, what didn't, what to ask next time)", "type": "task" },
+          { "title": "Before every interview: research interviewers on LinkedIn", "type": "task" },
+          { "title": "Always ask 3 thoughtful questions back — not generic ones", "type": "task", "notes": "Examples: 'What's the most contentious decision the team's made in the last quarter?' 'Walk me through how a typical PR review goes here.'" },
+          { "title": "Track: time-to-decision per company (helps you negotiate timelines)", "type": "task" },
+          { "title": "If you get rejected: send a thank-you note + ask what would have changed the outcome", "type": "task", "notes": "~20% will respond with useful feedback. Worth the 5 min cost." },
+          { "title": "Read: \"Negotiating Your Salary\" — Patrick McKenzie", "type": "resource", "url": "https://www.kalzumeus.com/2012/01/23/salary-negotiation/" },
+          { "title": "Milestone: 2+ active offers in hand", "type": "milestone", "due_date": "2026-10-09" }
+        ]
+      },
+      {
+        "title": "Phase 5 — Decide + transition (weeks 23–26)",
+        "description": "Multiple offers is the goal — even if you only want one company, having a competing offer is leverage. Don't accept the same week as the offer; sleep on it.",
+        "items": [
+          { "title": "Re-read priorities doc from Phase 1 — has it changed?", "type": "task", "notes": "Often it has. That's information, not failure." },
+          { "title": "Negotiate (always)", "type": "task", "notes": "Even if you got a great offer. The base case: ask for 10–15% more comp. Cite competing offers if you have them." },
+          { "title": "Talk to 1–2 current employees of the chosen company off the record", "type": "task" },
+          { "title": "Sign", "type": "milestone", "due_date": "2026-10-30" },
+          { "title": "Resign well: 2 weeks notice, transition doc, no scorched earth", "type": "task" },
+          { "title": "Take 1 week between jobs if at all possible", "type": "task", "notes": "Yes, you'll feel guilty. Take it anyway." },
+          { "title": "Milestone: started new role", "type": "milestone", "due_date": "2026-11-30" }
+        ]
+      }
+    ]
+  }
+}

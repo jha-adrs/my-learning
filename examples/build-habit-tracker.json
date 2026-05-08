@@ -1,0 +1,72 @@
+{
+  "schema_version": "1",
+  "track": {
+    "title": "Build a personal habit tracker (4 weeks)",
+    "description": "A 4-week side project to build a self-hosted personal habit tracker. Tech stack: Astro + SQLite + Tailwind. Time-boxed at ~6 hrs/week — about 24 hours total. The goal is shipping, not feature completeness.\n\nEach phase has a hard milestone. If you slip, drop scope rather than the milestone.",
+    "tags": ["side-project", "building", "self-hosted"],
+    "sections": [
+      {
+        "title": "Week 1: Spike + decide",
+        "description": "Don't write production code yet. Make the architectural decisions you'll be stuck with for the rest of the project, and validate them with throw-away spikes.",
+        "items": [
+          { "title": "Decide: native app vs web app", "type": "task", "notes": "Web wins for self-hosted single-user tools. You won't ship the App Store version anyway." },
+          { "title": "Decide: data model — habit, completion, streak", "type": "task", "notes": "Keep this simple. Three tables: habits, completions, optional notes. No cascading rules in v1." },
+          { "title": "Spike: tiny Astro page that hits SQLite directly", "type": "task", "notes": "Validate the build pipeline + dev loop before committing." },
+          { "title": "Spike: PWA install on iPhone home screen", "type": "task", "notes": "If this is broken or weird, reconsider the whole stack now." },
+          { "title": "Read: \"Local-first software\" by Ink & Switch", "type": "resource", "url": "https://www.inkandswitch.com/local-first/" },
+          { "title": "Milestone: spike repo committed; decisions written down in README", "type": "milestone", "due_date": "2026-05-15" }
+        ]
+      },
+      {
+        "title": "Week 2: MVP — barely usable",
+        "description": "The smallest thing that does the core loop: log a habit, see today, see this week.",
+        "items": [
+          { "title": "Set up project: Astro + better-sqlite3 + Tailwind", "type": "task" },
+          { "title": "Schema: 0001_init.sql with habits, completions tables", "type": "task" },
+          { "title": "API route: POST /api/log — toggle a habit completion for today", "type": "task" },
+          { "title": "API route: GET /api/today — list of habits + today's completion state", "type": "task" },
+          { "title": "Page: today view with checkboxes + click toggles state", "type": "task" },
+          { "title": "Page: 7-day grid view (habit × day, ✓/empty)", "type": "task" },
+          { "title": "Milestone: dogfooded for 1 day on real habits", "type": "milestone", "due_date": "2026-05-22" }
+        ]
+      },
+      {
+        "title": "Week 3: Polish — actually pleasant",
+        "description": "The MVP works but is ugly and missing the small things that make it stick. Add what makes you actually want to open it daily.",
+        "items": [
+          { "title": "Add: streak count per habit", "type": "task" },
+          { "title": "Add: notes field per completion (optional, markdown)", "type": "task" },
+          { "title": "Add: monthly heatmap view (one habit at a time)", "type": "task" },
+          { "title": "Mobile responsive — test on actual phone", "type": "task" },
+          { "title": "Add: habit creation/edit/archive", "type": "task" },
+          { "title": "Read: \"Why we sleep on it\" — research summary on streaks vs. longevity", "type": "resource", "url": "https://www.health.harvard.edu/blog/the-power-of-the-placebo-effect-202112092664", "notes": "Skim. Useful for designing what's tracked vs. ignored." },
+          { "title": "Milestone: 7 days of unbroken self-use", "type": "milestone", "due_date": "2026-05-29" }
+        ]
+      },
+      {
+        "title": "Week 4: Ship",
+        "description": "Get it onto a server, lock down access, set up backups. Stop adding features.",
+        "items": [
+          { "title": "Buy a $5/month VPS (or use existing one)", "type": "task" },
+          { "title": "Add: HTTP basic auth (single password is fine for personal)", "type": "task" },
+          { "title": "Caddy config + Let's Encrypt cert", "type": "task" },
+          { "title": "Daily SQLite backup via cron + rsync to off-site", "type": "task" },
+          { "title": "Add: PWA manifest so it installs as an app on phone home screen", "type": "task" },
+          { "title": "Document: README with deploy steps for future-you", "type": "task" },
+          { "title": "Milestone: deployed, used from phone for 1 full week without bugs", "type": "milestone", "due_date": "2026-06-05" }
+        ]
+      },
+      {
+        "title": "Cut list (do NOT build in v1)",
+        "description": "Things you'll be tempted to add. Don't. Each one is a 2-week project hiding inside a 1-line item.",
+        "items": [
+          { "title": "Multi-user / accounts / share", "type": "note", "notes": "You're the only user. This adds 80% of the complexity for 0% of the value to you." },
+          { "title": "Native iOS app", "type": "note", "notes": "PWA is fine. Submit-to-App-Store is a project unto itself." },
+          { "title": "Reminders / push notifications", "type": "note", "notes": "Phone calendar already does this. Don't reinvent." },
+          { "title": "Stats dashboard with charts", "type": "note", "notes": "Heatmap is enough. Charts feel productive but rarely change behavior." },
+          { "title": "Sync between devices", "type": "note", "notes": "Self-hosted server IS the sync. Don't double-build." }
+        ]
+      }
+    ]
+  }
+}

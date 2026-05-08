@@ -1,0 +1,67 @@
+{
+  "schema_version": "1",
+  "track": {
+    "title": "Couch to 5K (9 weeks)",
+    "description": "A 9-week running plan for someone going from sedentary to running a continuous 5K. Three sessions per week, ~30 minutes each. Each week's runs follow a walk/run interval pattern that progressively shifts toward longer continuous running.\n\nIf you miss a session, repeat the previous one rather than skipping ahead. There is no shame in repeating a week.",
+    "tags": ["fitness", "running", "couch-to-5k"],
+    "sections": [
+      {
+        "title": "Weeks 1–3: Build the habit",
+        "description": "The hardest weeks are the first three — not because of the running, but because of the showing up. Lock in the schedule before you worry about pace.",
+        "items": [
+          { "title": "Buy proper running shoes (visit a running store, get fitted)", "type": "task", "notes": "Pavement shoes, not gym/cross-trainers. ~$120 well-spent. Replace every ~500 km." },
+          { "title": "Read: NHS Couch to 5K plan overview", "type": "resource", "url": "https://www.nhs.uk/live-well/exercise/running-and-aerobic-exercises/get-running-with-couch-to-5k/" },
+          { "title": "Week 1: 3× 5min walk → 8× (60s run / 90s walk) → 5min walk", "type": "task" },
+          { "title": "Week 2: 3× 5min walk → 6× (90s run / 2min walk) → 5min walk", "type": "task" },
+          { "title": "Week 3: 3× 5min walk → 2× (90s run / 90s walk + 3min run / 3min walk) → 5min walk", "type": "task" },
+          { "title": "Milestone: completed all 9 sessions in weeks 1–3 without injury", "type": "milestone", "due_date": "2026-05-29" }
+        ]
+      },
+      {
+        "title": "Weeks 4–6: Stretch the runs",
+        "description": "The runs get noticeably longer. Pay attention to body signals — knee twinges, shin pain, ankle stiffness — and rest a session if anything feels acutely wrong (not just sore).",
+        "items": [
+          { "title": "Week 4: 5min walk → 3min run / 90s walk / 5min run / 2.5min walk / 3min run / 90s walk / 5min run", "type": "task" },
+          { "title": "Week 5 day 1: 5min walk → 3× (5min run / 3min walk)", "type": "task" },
+          { "title": "Week 5 day 2: 5min walk → 8min run / 5min walk / 8min run", "type": "task" },
+          { "title": "Week 5 day 3: 5min walk → 20min continuous run", "type": "task", "notes": "First long continuous run. Slow as feels right — finishing is the goal, not pace." },
+          { "title": "Week 6 day 1: 5min walk → 5min run / 3min walk / 8min run / 3min walk / 5min run", "type": "task" },
+          { "title": "Week 6 day 2: 5min walk → 10min run / 3min walk / 10min run", "type": "task" },
+          { "title": "Week 6 day 3: 5min walk → 25min continuous run", "type": "task" },
+          { "title": "Watch: \"Form cues for new runners\" by James Dunne", "type": "resource", "url": "https://www.youtube.com/watch?v=_kGESn8ArrU" },
+          { "title": "Milestone: 25min continuous run completed", "type": "milestone", "due_date": "2026-06-19" }
+        ]
+      },
+      {
+        "title": "Weeks 7–9: Run continuous to 5K",
+        "description": "All three sessions per week are now continuous runs. Pace is whatever lets you finish — not whatever your phone says it should be.",
+        "items": [
+          { "title": "Week 7 (×3 sessions): 5min walk → 25min continuous run", "type": "task" },
+          { "title": "Week 8 (×3 sessions): 5min walk → 28min continuous run", "type": "task" },
+          { "title": "Week 9 day 1: 5min walk → 30min continuous run", "type": "task" },
+          { "title": "Week 9 day 2: 5min walk → 30min continuous run", "type": "task" },
+          { "title": "Week 9 day 3 — graduation run: 5K continuous", "type": "milestone", "due_date": "2026-07-10" }
+        ]
+      },
+      {
+        "title": "Recovery + cross-training (throughout)",
+        "description": "Things to do on non-run days. None are mandatory; pick what fits your schedule.",
+        "items": [
+          { "title": "Hip mobility flow (5–10 min on rest days)", "type": "resource", "url": "https://www.youtube.com/watch?v=h6JCpHiMM3M" },
+          { "title": "Calf raises 3× weekly: 3×15 reps each leg", "type": "task", "notes": "The single most useful injury-prevention exercise for new runners." },
+          { "title": "Foam roll calves + IT band after long runs", "type": "task" },
+          { "title": "1 long walk per week (45+ min) on rest days", "type": "task" }
+        ]
+      },
+      {
+        "title": "After graduation",
+        "description": "Optional next steps if you want to keep going.",
+        "items": [
+          { "title": "Sign up for an actual 5K parkrun event", "type": "task", "links": [{ "url": "https://www.parkrun.com/", "title": "parkrun (free, every Saturday, worldwide)" }] },
+          { "title": "Read: \"Running Rewired\" by Jay Dicharry", "type": "resource", "url": "https://www.velopress.com/books/running-rewired-revised/" },
+          { "title": "Decide: stay at 5K, push to 10K, or focus on speed", "type": "note" }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1",
+  "track": {
+    "title": "Systems Thinking — 2026 reading list (12 books)",
+    "description": "A year-long reading list organized in three phases: foundations (the canon), deep dives (specific schools of thought), and applications (how others have used these ideas in software, business, and policy).\n\nAim for ~1 book per month. Don't power through — take notes, write reactions, re-read favorites.",
+    "tags": ["reading", "systems-thinking", "2026"],
+    "sections": [
+      {
+        "title": "Foundations: the canon",
+        "description": "Start here. Each of these is a primary source for ideas that show up everywhere downstream.",
+        "items": [
+          { "title": "Thinking in Systems — Donella Meadows", "type": "resource", "url": "https://www.chelseagreen.com/product/thinking-in-systems/", "notes": "The clearest introduction. Read carefully — Meadows's prose is dense with first principles that will show up in everything else.", "due_date": "2026-02-01" },
+          { "title": "The Fifth Discipline — Peter Senge", "type": "resource", "url": "https://www.penguinrandomhouse.com/books/163984/the-fifth-discipline-by-peter-m-senge/", "notes": "Long. Skim chapters 12–14 if pressed for time, but read the case studies in full.", "due_date": "2026-03-01" },
+          { "title": "An Introduction to General Systems Thinking — Gerald Weinberg", "type": "resource", "url": "https://leanpub.com/generalsystemsthinking", "notes": "Old but holds up. Weinberg's \"law of medium numbers\" is a recurring lens.", "due_date": "2026-04-01" },
+          { "title": "Milestone: write a 500-word essay on what 'leverage points' means to you", "type": "milestone", "due_date": "2026-04-15" }
+        ]
+      },
+      {
+        "title": "Deep dives: specific schools",
+        "description": "Once the foundations land, branch into specific schools of thought. Pick what's relevant — you can come back to others later.",
+        "items": [
+          { "title": "Out of the Crisis — W. Edwards Deming", "type": "resource", "url": "https://mitpress.mit.edu/9780262535946/out-of-the-crisis/", "notes": "Quality and management. Dense, often repetitive. Worth it for chapter 11 alone.", "due_date": "2026-05-01" },
+          { "title": "The Goal — Eliyahu Goldratt", "type": "resource", "url": "https://www.goldratt.co.uk/the-goal/", "notes": "Theory of Constraints, told as a novel. Reads in 3 evenings. The novel format is not gimmicky — it works.", "due_date": "2026-06-01" },
+          { "title": "Antifragile — Nassim Nicholas Taleb", "type": "resource", "url": "https://www.penguinrandomhouse.com/books/176227/antifragile-by-nassim-nicholas-taleb/", "notes": "Idiosyncratic prose. Skim past the polemics for the ideas — fragility/robustness/antifragility lattice is genuinely useful.", "due_date": "2026-07-01" },
+          { "title": "Seeing Like a State — James C. Scott", "type": "resource", "url": "https://yalebooks.yale.edu/book/9780300078152/seeing-like-a-state/", "notes": "What systems thinking looks like at civilizational scale, and what goes wrong when 'legibility' is overprioritized.", "due_date": "2026-08-01" },
+          { "title": "Milestone: pick ONE school to apply to current work for 30 days", "type": "milestone", "due_date": "2026-08-15" }
+        ]
+      },
+      {
+        "title": "Applications: how practitioners use it",
+        "description": "Now read what people who use these ideas in their day jobs have written. The gap between theory and practice is where most of the actual learning happens.",
+        "items": [
+          { "title": "The Phoenix Project — Gene Kim et al.", "type": "resource", "url": "https://itrevolution.com/product/the-phoenix-project/", "notes": "DevOps as systems thinking, told as a novel. Yes, another novel. It works again.", "due_date": "2026-09-01" },
+          { "title": "Accelerate — Forsgren, Humble, Kim", "type": "resource", "url": "https://itrevolution.com/product/accelerate/", "notes": "The research backing The Phoenix Project. Read these together.", "due_date": "2026-10-01" },
+          { "title": "How Buildings Learn — Stewart Brand", "type": "resource", "url": "https://www.penguinrandomhouse.com/books/319329/how-buildings-learn-by-stewart-brand/", "notes": "Architecture as systems thinking over time. Has surprising relevance to software architecture.", "due_date": "2026-11-01" },
+          { "title": "The Systems Bible — John Gall", "type": "resource", "url": "https://www.generalsystemantics.com/", "notes": "Short. Aphorism-heavy. \"A complex system that works is invariably found to have evolved from a simple system that worked.\" That's chapter 1.", "due_date": "2026-12-01" },
+          { "title": "Wildcard slot — pick something a friend recommends", "type": "task", "notes": "Save this for whatever a thoughtful friend pressed into your hands during the year." },
+          { "title": "Milestone: 12 books read, with notes per book", "type": "milestone", "due_date": "2026-12-31" }
+        ]
+      }
+    ]
+  }
+}

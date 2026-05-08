@@ -1,0 +1,68 @@
+{
+  "schema_version": "1",
+  "track": {
+    "title": "Learn Rust in 6 weeks",
+    "description": "A focused 6-week roadmap for an experienced backend developer to get proficient in Rust. Covers ownership, error handling, async, and idiomatic patterns. Designed around ~6–8 hours per week.",
+    "tags": ["learning", "programming", "rust"],
+    "sections": [
+      {
+        "title": "Foundations: ownership, borrowing, lifetimes",
+        "description": "The borrow checker is the heart of Rust. Build durable intuition before touching anything async.",
+        "items": [
+          { "title": "Read chapters 1–4 of \"The Rust Programming Language\"", "type": "task", "notes": "Don't skim. Type out the code as you go.", "links": [{ "url": "https://doc.rust-lang.org/book/", "title": "The Book (online)" }] },
+          { "title": "Watch: Crust of Rust — Lifetime Annotations", "type": "resource", "url": "https://www.youtube.com/watch?v=rAl-9HwD858" },
+          { "title": "Read chapter 4 of \"The Book\"", "type": "task", "notes": "Pay extra attention to the borrow rules and lifetime intuition. Re-read once if it doesn't click." },
+          { "title": "Solve: Rustlings — variables, ownership, lifetimes sets", "type": "task", "links": [{ "url": "https://github.com/rust-lang/rustlings", "title": "Rustlings repo" }] },
+          { "title": "Milestone: pass all ownership/lifetime Rustlings exercises", "type": "milestone", "due_date": "2026-05-15" }
+        ]
+      },
+      {
+        "title": "Types, traits, generics, error handling",
+        "description": "How Rust expresses abstraction without inheritance — and why `Result<T, E>` beats exceptions.",
+        "items": [
+          { "title": "Read chapters 5–10 of \"The Book\"", "type": "task" },
+          { "title": "Watch: Crust of Rust — Smart Pointers and Interior Mutability", "type": "resource", "url": "https://www.youtube.com/watch?v=8O0Nt9qY_vo" },
+          { "title": "Implement a custom iterator returning `Result<T, E>`", "type": "task", "notes": "Practice combining trait bounds with error types." },
+          { "title": "Read: \"Error Handling in Rust\" by Andrew Gallant", "type": "resource", "url": "https://blog.burntsushi.net/rust-error-handling/" },
+          { "title": "Add `thiserror` and `anyhow` to the prior exercise", "type": "task", "notes": "Understand which to use in libraries vs binaries." },
+          { "title": "Milestone: ship a tiny CLI tool with proper error types", "type": "milestone", "due_date": "2026-05-29" }
+        ]
+      },
+      {
+        "title": "Collections, modules, testing, cargo",
+        "description": "Real-project plumbing. Most production Rust time is spent here, not arguing with the borrow checker.",
+        "items": [
+          { "title": "Read chapters 11–14 of \"The Book\"", "type": "task" },
+          { "title": "Set up cargo workspace with two crates: lib + bin", "type": "task" },
+          { "title": "Write unit + integration tests for the CLI tool above", "type": "task" },
+          { "title": "Read: cargo book — workspace + features sections", "type": "resource", "url": "https://doc.rust-lang.org/cargo/reference/workspaces.html" },
+          { "title": "Add `clippy` and `rustfmt` to CI", "type": "task" },
+          { "title": "Milestone: green CI on a workspace with ≥80% coverage", "type": "milestone", "due_date": "2026-06-12" }
+        ]
+      },
+      {
+        "title": "Async, tokio, networking",
+        "description": "Where Rust's async model differs sharply from JS/Go. Pace yourself.",
+        "items": [
+          { "title": "Read chapters 16–17 of \"The Book\" (concurrency, async)", "type": "task" },
+          { "title": "Read: Async Rust book — first 4 chapters", "type": "resource", "url": "https://rust-lang.github.io/async-book/" },
+          { "title": "Watch: Jon Gjengset — Async/Await", "type": "resource", "url": "https://www.youtube.com/watch?v=ThjvMReOXYM" },
+          { "title": "Build: HTTP echo server with axum", "type": "task", "links": [{ "url": "https://github.com/tokio-rs/axum", "title": "axum repo" }] },
+          { "title": "Add: SQLite-backed key-value store using sqlx + tokio", "type": "task" },
+          { "title": "Milestone: deploy the echo server to a $5 VPS", "type": "milestone", "due_date": "2026-06-26" }
+        ]
+      },
+      {
+        "title": "Idiomatic Rust + ecosystem",
+        "description": "The phase that turns 'I can write Rust' into 'I write Rust the way other Rustaceans expect.'",
+        "items": [
+          { "title": "Read: Rust API Guidelines", "type": "resource", "url": "https://rust-lang.github.io/api-guidelines/" },
+          { "title": "Read: \"Rust for Rustaceans\" chapters 1–4", "type": "resource", "url": "https://rust-for-rustaceans.com/" },
+          { "title": "Refactor the CLI tool from earlier with these patterns", "type": "task" },
+          { "title": "Read 3 well-loved crates' source: serde, tokio, tracing (skim, don't drown)", "type": "task", "notes": "Look for: trait design, builder patterns, error types, doc comments." },
+          { "title": "Submit a small PR to a Rust open-source project", "type": "milestone", "due_date": "2026-07-03" }
+        ]
+      }
+    ]
+  }
+}

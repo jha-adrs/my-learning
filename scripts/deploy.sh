@@ -42,6 +42,7 @@ cp -r packages/server/dist "$STAGING/dist"
 cp -r packages/server/migrations "$STAGING/migrations"
 cp -r packages/web/dist "$STAGING/web"
 cp -r prompt-templates "$STAGING/prompt-templates"
+cp -r examples "$STAGING/examples"
 cp scripts/install.sh "$STAGING/install.sh"
 
 # 5. Tarball

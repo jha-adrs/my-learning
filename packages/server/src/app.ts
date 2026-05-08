@@ -10,6 +10,8 @@ import { createTagsRouter } from './routes/tags.js';
 import { createAdminRouter } from './routes/admin.js';
 import { createTemplatesRouter } from './routes/templates.js';
 import { loadTemplates, templatesDir } from './templates/loader.js';
+import { loadExamples, examplesDir } from './examples/loader.js';
+import { createExamplesRouter } from './routes/examples.js';
 import { originCheck } from './middleware/csrf-origin.js';
 import type { AppConfig } from './lib/config.js';
 import type { Db } from './db/connection.js';
@@ -18,6 +20,7 @@ export interface AppOpts {
   config: AppConfig;
   db: Db;
   templatesDir?: string;
+  examplesDir?: string;
   webDistDir?: string;
 }
 
@@ -42,6 +45,9 @@ export function createApp(opts: AppOpts) {
 
   const templates = loadTemplates(opts.templatesDir ?? templatesDir());
   app.route('/api/prompt-templates', createTemplatesRouter(opts.config, templates));
+
+  const examples = loadExamples(opts.examplesDir ?? examplesDir());
+  app.route('/api/examples', createExamplesRouter(opts.config, opts.db, examples));
 
   if (opts.webDistDir) {
     app.use('/*', serveStatic({ root: opts.webDistDir }));
