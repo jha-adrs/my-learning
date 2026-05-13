@@ -58,26 +58,42 @@ PrivateTmp=true
 WantedBy=multi-user.target
 UNIT
 
-# 5. Caddy snippet — skipped when SKIP_CADDY=1 or Caddy isn't installed.
-#    Manages a single drop-in file under /etc/caddy/sites/ and (if needed)
-#    adds an `import sites/*.caddy` line to the main Caddyfile.
-if [[ "${SKIP_CADDY:-0}" == "1" ]]; then
-  echo "INFO: SKIP_CADDY=1 — leaving Caddy untouched. Configure your reverse proxy to point $PUBLIC_HOST -> localhost:${PORT:-3000}."
-elif command -v caddy >/dev/null; then
-  sudo mkdir -p /etc/caddy/sites
-  sudo tee "/etc/caddy/sites/my-learning.caddy" >/dev/null <<EOF
+# 5. Caddy — by default, print the snippet only; user pastes it into their own Caddyfile.
+#    Opt in to fully-managed Caddy with MANAGE_CADDY=1.
+CADDY_SNIPPET=$(cat <<EOF
 $PUBLIC_HOST {
   encode zstd gzip
   reverse_proxy localhost:${PORT:-3000}
 }
+EOF
+)
+
+if [[ "${MANAGE_CADDY:-0}" == "1" ]]; then
+  if ! command -v caddy >/dev/null; then
+    echo "ERROR: MANAGE_CADDY=1 but caddy is not installed on this VPS."
+    exit 1
+  fi
+  sudo mkdir -p /etc/caddy/sites
+  sudo tee "/etc/caddy/sites/my-learning.caddy" >/dev/null <<EOF
+$CADDY_SNIPPET
 EOF
   if ! grep -q '^import sites/\*' /etc/caddy/Caddyfile 2>/dev/null; then
     echo "INFO: appending 'import sites/*.caddy' to /etc/caddy/Caddyfile"
     echo 'import sites/*.caddy' | sudo tee -a /etc/caddy/Caddyfile >/dev/null
   fi
   sudo systemctl reload caddy
+  echo "INFO: Caddy snippet written to /etc/caddy/sites/my-learning.caddy and reloaded."
 else
-  echo "WARN: caddy not installed; configure your reverse proxy manually to point $PUBLIC_HOST -> localhost:${PORT:-3000}."
+  echo ""
+  echo "──────────── REVERSE PROXY CONFIG ────────────"
+  echo "Add this to your existing Caddyfile (or equivalent reverse-proxy config),"
+  echo "then reload your proxy:"
+  echo ""
+  echo "$CADDY_SNIPPET"
+  echo "──────────────────────────────────────────────"
+  echo ""
+  echo "(Pass MANAGE_CADDY=1 on the next deploy if you'd like the installer to"
+  echo " manage this Caddy snippet for you under /etc/caddy/sites/my-learning.caddy.)"
 fi
 
 # 6. Reload + (re)start

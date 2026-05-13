@@ -13,10 +13,13 @@ export function Header() {
   const next: Record<string, 'light' | 'dark' | 'system'> = { light: 'dark', dark: 'system', system: 'light' };
   const Icon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor;
   return (
-    <header className="border-b bg-background">
-      <div className="mx-auto flex max-w-6xl items-center justify-between p-4">
-        <Link to="/" className="text-lg font-semibold">my-learning</Link>
-        <div className="flex items-center gap-2">
+    <header className="border-b border-border/60 bg-background/80 backdrop-blur-sm sticky top-0 z-30">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+        <Link to="/" className="group flex items-baseline gap-3">
+          <span className="font-display text-2xl font-medium tracking-tight">my-learning</span>
+          <span className="kicker text-xs hidden sm:inline">a commonplace book</span>
+        </Link>
+        <div className="flex items-center gap-1">
           <Button variant="ghost" size="icon" onClick={() => setTheme(next[theme])} aria-label={`Theme: ${theme}`}>
             <Icon className="h-4 w-4" />
           </Button>

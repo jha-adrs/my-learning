@@ -41,10 +41,16 @@ Re-running deploys without losing data, sessions, or the `SESSION_SECRET`.
 
 ### Coexisting with other sites on the same VPS
 
-If port 3000 is taken or you don't want the installer to touch Caddy:
+The installer doesn't touch your Caddy (or any reverse-proxy) config by default. After deploy it prints the snippet you need to paste into your existing Caddyfile:
 
 ```bash
-PORT=3010 SKIP_CADDY=1 ./scripts/deploy.sh user@vps.example.com learn.example.com
+PORT=3010 ./scripts/deploy.sh user@vps.example.com learn.example.com
+```
+
+If you'd like the installer to fully manage a Caddy snippet under `/etc/caddy/sites/` (only sensible if you already use `import sites/*.caddy`):
+
+```bash
+MANAGE_CADDY=1 ./scripts/deploy.sh user@vps.example.com learn.example.com
 ```
 
 See [docs/operations.md](docs/operations.md#deploying-alongside-existing-websites-on-the-same-vps) for details.

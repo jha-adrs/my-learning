@@ -4,51 +4,132 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-    --radius: 0.5rem;
+    /* Warm paper palette — light */
+    --background: 36 38% 95%;       /* #faf6ef cream paper */
+    --foreground: 30 8% 10%;        /* #1a1816 warm ink */
+    --card: 36 42% 92%;             /* slightly darker paper for cards */
+    --card-foreground: 30 8% 10%;
+    --popover: 36 42% 96%;
+    --popover-foreground: 30 8% 10%;
+    --primary: 13 51% 51%;          /* terracotta */
+    --primary-foreground: 36 38% 96%;
+    --secondary: 36 25% 86%;        /* warm beige */
+    --secondary-foreground: 30 8% 15%;
+    --muted: 36 22% 88%;
+    --muted-foreground: 30 8% 40%;
+    --accent: 36 25% 84%;
+    --accent-foreground: 30 8% 15%;
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 36 38% 96%;
+    --border: 36 18% 80%;
+    --input: 36 18% 80%;
+    --ring: 13 51% 51%;
+    --radius: 0.375rem;
+    /* Editorial named tokens */
+    --ink: 30 8% 10%;
+    --paper: 36 38% 95%;
+    --ochre: 38 60% 53%;            /* in_progress */
+    --sage: 95 18% 50%;             /* completed */
+    --terracotta: 13 51% 51%;
   }
+
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
+    /* Warm dark palette — near-black with warmth, not pure */
+    --background: 28 8% 9%;         /* #1a1614 warm dark */
+    --foreground: 36 30% 90%;       /* #f0e9dc warm cream text */
+    --card: 28 8% 12%;
+    --card-foreground: 36 30% 90%;
+    --popover: 28 8% 11%;
+    --popover-foreground: 36 30% 90%;
+    --primary: 18 65% 64%;          /* lighter terracotta for contrast */
+    --primary-foreground: 28 8% 9%;
+    --secondary: 28 8% 18%;
+    --secondary-foreground: 36 30% 90%;
+    --muted: 28 8% 16%;
+    --muted-foreground: 36 14% 60%;
+    --accent: 28 8% 18%;
+    --accent-foreground: 36 30% 90%;
+    --destructive: 0 55% 50%;
+    --destructive-foreground: 36 30% 90%;
+    --border: 28 8% 22%;
+    --input: 28 8% 22%;
+    --ring: 18 65% 64%;
+    --ink: 36 30% 90%;
+    --paper: 28 8% 9%;
+    --ochre: 38 55% 60%;
+    --sage: 95 22% 60%;
+    --terracotta: 18 65% 64%;
   }
 }
 
 @layer base {
-  * { @apply border-border; }
-  body { @apply bg-background text-foreground; }
+  * {
+    @apply border-border;
+  }
+
+  /* Paper grain — subtle SVG noise overlay applied to body via background-image */
+  body {
+    @apply bg-background text-foreground font-serif;
+    font-feature-settings: "ss01", "ss02", "kern";
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-attachment: fixed;
+    background-blend-mode: multiply;
+  }
+  .dark body {
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.04 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-blend-mode: screen;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+    font-feature-settings: "ss01", "ss02", "kern";
+  }
+
+  /* Improve default selection color */
+  ::selection {
+    background-color: hsl(var(--terracotta) / 0.25);
+    color: hsl(var(--foreground));
+  }
+
+  /* Custom scrollbar (optional polish) */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground) / 0.4); }
+}
+
+@layer utilities {
+  /* Small caps section label */
+  .label-smallcaps {
+    @apply font-mono uppercase tracking-[0.18em] text-xs text-muted-foreground;
+  }
+
+  /* Editorial kicker — italic, lighter weight */
+  .kicker {
+    @apply font-display italic text-muted-foreground;
+  }
+
+  /* Drop cap utility — applied to a paragraph that opens a section */
+  .dropcap::first-letter {
+    @apply font-display;
+    font-size: 3.5em;
+    font-weight: 600;
+    line-height: 0.85;
+    float: left;
+    margin: 0.1em 0.12em 0 -0.04em;
+    color: hsl(var(--terracotta));
+  }
+
+  /* Decorative editorial rule */
+  .rule-fancy {
+    @apply relative h-px bg-border my-8;
+  }
+  .rule-fancy::after {
+    content: "✦";
+    @apply absolute left-1/2 -translate-x-1/2 -translate-y-1/2 px-3 bg-background text-muted-foreground font-display;
+    top: 50%;
+    font-size: 0.85rem;
+  }
 }

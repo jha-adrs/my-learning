@@ -9,7 +9,10 @@ if [[ -z "$VPS_HOST" || -z "$PUBLIC_HOST" ]]; then
   echo "Optional env vars:"
   echo "  AUTH_PASSWORD      login password (prompted if missing)"
   echo "  PORT               internal Hono port on the VPS (default 3000)"
-  echo "  SKIP_CADDY=1       don't touch Caddy config (manage your own reverse proxy)"
+  echo "  MANAGE_CADDY=1     let the installer write /etc/caddy/sites/my-learning.caddy"
+  echo "                     and append 'import sites/*.caddy' to /etc/caddy/Caddyfile."
+  echo "                     By default the installer just prints the snippet so you"
+  echo "                     can paste it into your existing reverse-proxy config."
   exit 1
 fi
 
@@ -56,7 +59,7 @@ ssh "$VPS_HOST" "
   cd /tmp
   tar -xzf /tmp/my-learning.tar.gz install.sh
   AUTH_PASSWORD='$AUTH_PASSWORD' PUBLIC_HOST='$PUBLIC_HOST' \
-    PORT='${PORT:-}' SKIP_CADDY='${SKIP_CADDY:-}' \
+    PORT='${PORT:-}' MANAGE_CADDY='${MANAGE_CADDY:-}' \
     bash /tmp/install.sh
   rm -f /tmp/install.sh
 "

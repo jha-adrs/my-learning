@@ -42,22 +42,9 @@ The Caddy reverse-proxy snippet (if managed by us) is generated using the same p
 
 To change the port on a deployed instance, edit `/etc/my-learning/env` on the VPS and `sudo systemctl restart my-learning`. If Caddy is also managed by us, edit `/etc/caddy/sites/my-learning.caddy` to match and reload Caddy.
 
-### Caddy
+### Caddy / reverse proxy
 
-By default, if Caddy is installed on the VPS, the installer:
-
-1. Creates `/etc/caddy/sites/` if missing.
-2. Drops a snippet at `/etc/caddy/sites/my-learning.caddy` that reverse-proxies your `PUBLIC_HOST` to `localhost:PORT`.
-3. Appends `import sites/*.caddy` to `/etc/caddy/Caddyfile` if that line is not already present.
-4. Reloads Caddy.
-
-If your Caddyfile already uses a different layout (e.g., a single file with all sites declared inline) and you don't want the installer to touch it, opt out:
-
-```bash
-SKIP_CADDY=1 ./scripts/deploy.sh user@vps learn.example.com
-```
-
-Then add a stanza to your existing Caddyfile manually:
+By default the installer **does not** touch your Caddy (or any other reverse-proxy) config. After a successful deploy it prints a snippet you can paste into your existing Caddyfile:
 
 ```caddy
 learn.example.com {
@@ -66,7 +53,15 @@ learn.example.com {
 }
 ```
 
-And reload: `sudo systemctl reload caddy`.
+Then reload your reverse proxy: `sudo systemctl reload caddy`.
+
+If you'd rather have the installer fully manage a drop-in snippet under `/etc/caddy/sites/my-learning.caddy` (and add an `import sites/*.caddy` line to your main `Caddyfile` if not already present), opt in:
+
+```bash
+MANAGE_CADDY=1 ./scripts/deploy.sh user@vps learn.example.com
+```
+
+This is the right choice on a single-purpose VPS or one where you already use the `sites/*.caddy` import pattern. If your Caddyfile is monolithic or follows a different convention, stick with the default (no Caddy management) and paste the printed snippet yourself.
 
 ### Other VPS coexistence considerations
 
